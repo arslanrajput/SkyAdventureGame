@@ -27,71 +27,70 @@ class TrailField extends StatefulWidget {
   State<TrailField> createState() => _TrailFieldState();
 }
 
-class _TrailFieldState extends State<TrailField>
-    with SingleTickerProviderStateMixin {
-  AnimationController? _controller;
+class _TrailFieldState extends State<TrailField> with TickerProviderStateMixin {
+  late final AnimationController _controller;
   TrailFeedback? _lastFeedback;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 500),
+    );
+  }
 
   @override
   void didUpdateWidget(covariant TrailField oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (widget.feedback != oldWidget.feedback && widget.feedback != null) {
-      _startFeedbackAnimation(widget.feedback!);
+      _playFeedback(widget.feedback!);
     }
   }
 
-  void _startFeedbackAnimation(TrailFeedback feedback) {
-    _controller?.dispose();
-    _controller = AnimationController(
-      vsync: this,
-      duration: const Duration(milliseconds: 500),
-    )..forward();
+  void _playFeedback(TrailFeedback feedback) {
     setState(() => _lastFeedback = feedback);
+    _controller.forward(from: 0);
   }
 
   @override
   void dispose() {
-    _controller?.dispose();
+    _controller.dispose();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
     final pos = widget.total > 1
-        ? (widget.step / (widget.total - 1)) * 70 + 12
+        ? (widget.step / (widget.total - 1)) * 68 + 14
         : 42.0;
 
     return Container(
-      height: 176,
-      margin: const EdgeInsets.symmetric(vertical: 16),
+      height: 190,
+      margin: const EdgeInsets.symmetric(vertical: 10),
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(24),
-        border: Border.all(color: AppColors.border),
-        gradient: const LinearGradient(
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-          colors: [
-            Color(0x263B7DD8),
-            Color(0x264DBF7A),
-          ],
-        ),
+        color: AppColors.trailBox,
+        borderRadius: BorderRadius.circular(26),
+        border: Border.all(color: AppColors.borderLight, width: 1.5),
       ),
       clipBehavior: Clip.antiAlias,
       child: Stack(
         children: [
-          const Positioned(left: 8, bottom: 24, child: _Platform()),
-          const Positioned(right: 8, bottom: 24, child: _Platform()),
+          const Positioned(left: 20, top: 16, child: _MiniCloud(size: 30)),
+          const Positioned(right: 24, top: 24, child: _MiniCloud(size: 24)),
+          const Positioned(left: 10, bottom: 16, child: _Platform()),
+          const Positioned(right: 10, bottom: 16, child: _Platform()),
           Positioned(
-            left: 48,
-            right: 48,
-            bottom: 52,
+            left: 40,
+            right: 40,
+            bottom: 42,
             child: _ObstacleVisual(kind: widget.obstacle),
           ),
           AnimatedPositioned(
             duration: const Duration(milliseconds: 500),
             curve: Curves.easeOut,
-            left: pos / 100 * (MediaQuery.sizeOf(context).width - 80),
-            bottom: 48,
+            left: pos / 100 * (MediaQuery.sizeOf(context).width - 72),
+            bottom: 30,
             child: _MascotAnimated(
               controller: _controller,
               feedback: _lastFeedback,
@@ -99,7 +98,7 @@ class _TrailFieldState extends State<TrailField>
           ),
           if (widget.feedback == TrailFeedback.great)
             Positioned(
-              top: 16,
+              top: 10,
               left: 0,
               right: 0,
               child: Text(
@@ -108,7 +107,7 @@ class _TrailFieldState extends State<TrailField>
                 style: AppTheme.heading(
                   context,
                   GoogleFonts.baloo2(
-                    fontSize: 20,
+                    fontSize: 17,
                     fontWeight: FontWeight.w800,
                     color: AppColors.star,
                   ),
@@ -121,48 +120,80 @@ class _TrailFieldState extends State<TrailField>
   }
 }
 
+class _MiniCloud extends StatelessWidget {
+  const _MiniCloud({required this.size});
+
+  final double size;
+
+  @override
+  Widget build(BuildContext context) {
+    return Opacity(
+      opacity: 0.9,
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.end,
+        children: [
+          _bubble(size * 0.55),
+          Transform.translate(
+            offset: Offset(-size * 0.18, 0),
+            child: _bubble(size * 0.8),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _bubble(double s) {
+    return Container(
+      width: s,
+      height: s,
+      decoration: const BoxDecoration(
+        color: Colors.white,
+        shape: BoxShape.circle,
+      ),
+    );
+  }
+}
+
 class _MascotAnimated extends StatelessWidget {
   const _MascotAnimated({
     required this.controller,
     required this.feedback,
   });
 
-  final AnimationController? controller;
+  final AnimationController controller;
   final TrailFeedback? feedback;
 
   @override
   Widget build(BuildContext context) {
-    if (controller == null || feedback == null) {
-      return const FoxMascot(size: 56);
+    if (feedback == null) {
+      return const FoxMascot(size: 52);
     }
 
     return AnimatedBuilder(
-      animation: controller!,
+      animation: controller,
       builder: (context, child) {
         double dy = 0;
         double rotation = 0;
         double opacity = 1;
 
         if (feedback == TrailFeedback.great) {
-          dy = -18 * math.sin(controller!.value * math.pi);
+          dy = -14 * math.sin(controller.value * math.pi);
         } else if (feedback == TrailFeedback.miss) {
-          dy = 40 * controller!.value;
-          rotation = 25 * controller!.value * math.pi / 180;
-          opacity = 1 - (0.6 * controller!.value);
+          dy = 28 * controller.value;
+          rotation = 22 * controller.value * math.pi / 180;
+          opacity = 1 - (0.55 * controller.value);
         }
 
         return Opacity(
           opacity: opacity,
           child: Transform.translate(
             offset: Offset(0, dy),
-            child: Transform.rotate(
-              angle: rotation,
-              child: child,
-            ),
+            child: Transform.rotate(angle: rotation, child: child),
           ),
         );
       },
-      child: const FoxMascot(size: 56),
+      child: const FoxMascot(size: 52),
     );
   }
 }
@@ -173,24 +204,23 @@ class _Platform extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return SizedBox(
-      width: 64,
-      height: 40,
+      width: 56,
+      height: 34,
       child: Column(
         children: [
           Container(
-            height: 12,
-            decoration: const BoxDecoration(
+            height: 10,
+            decoration: BoxDecoration(
               color: AppColors.success,
-              borderRadius: BorderRadius.vertical(top: Radius.circular(6)),
+              borderRadius: BorderRadius.circular(5),
             ),
           ),
+          const SizedBox(height: 2),
           Expanded(
             child: Container(
               decoration: BoxDecoration(
-                color: AppColors.success.withValues(alpha: 0.6),
-                borderRadius: const BorderRadius.vertical(
-                  bottom: Radius.circular(6),
-                ),
+                color: AppColors.success.withValues(alpha: 0.5),
+                borderRadius: BorderRadius.circular(5),
               ),
             ),
           ),
@@ -210,25 +240,24 @@ class _ObstacleVisual extends StatelessWidget {
     switch (kind) {
       case ObstacleKind.bridge:
         return Row(
-          children: List.generate(9, (i) {
-            return Expanded(
-              child: Transform.translate(
-                offset: Offset(0, math.sin(i.toDouble()) * 3),
-                child: Container(
-                  height: 8,
-                  margin: const EdgeInsets.symmetric(horizontal: 1),
-                  decoration: BoxDecoration(
-                    color: AppColors.accent,
-                    borderRadius: BorderRadius.circular(999),
-                  ),
-                ),
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: List.generate(15, (i) {
+            if (i.isOdd) {
+              return const SizedBox(width: 5);
+            }
+            return Container(
+              width: 14,
+              height: 5,
+              decoration: BoxDecoration(
+                color: AppColors.bridgeOrange,
+                borderRadius: BorderRadius.circular(2),
               ),
             );
           }),
         );
       case ObstacleKind.rope:
         return CustomPaint(
-          size: const Size(double.infinity, 40),
+          size: const Size(double.infinity, 34),
           painter: _RopePainter(),
         );
       case ObstacleKind.zipline:
@@ -238,24 +267,24 @@ class _ObstacleVisual extends StatelessWidget {
             Transform.rotate(
               angle: -3 * math.pi / 180,
               child: Container(
-                height: 4,
+                height: 3,
                 decoration: BoxDecoration(
-                  color: AppColors.foreground.withValues(alpha: 0.6),
+                  color: AppColors.foreground.withValues(alpha: 0.55),
                   borderRadius: BorderRadius.circular(999),
                 ),
               ),
             ),
             Positioned(
-              right: 8,
-              top: -4,
+              right: 6,
+              top: -5,
               child: Container(
-                width: 12,
-                height: 12,
+                width: 11,
+                height: 11,
                 decoration: BoxDecoration(
                   color: AppColors.card,
                   shape: BoxShape.circle,
                   border: Border.all(
-                    color: AppColors.foreground.withValues(alpha: 0.6),
+                    color: AppColors.foreground.withValues(alpha: 0.55),
                     width: 2,
                   ),
                 ),
@@ -271,16 +300,41 @@ class _RopePainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final paint = Paint()
-      ..color = AppColors.accent
+      ..color = AppColors.bridgeOrange
       ..style = PaintingStyle.stroke
-      ..strokeWidth = 4
+      ..strokeWidth = 3.5
       ..strokeCap = StrokeCap.round;
 
     final path = Path()
       ..moveTo(0, 4)
-      ..quadraticBezierTo(size.width / 2, 48, size.width, 4);
+      ..quadraticBezierTo(size.width / 2, 36, size.width, 4);
 
-    canvas.drawPath(path, paint);
+    _drawDashedPath(canvas, path, paint, const [3, 6]);
+  }
+
+  void _drawDashedPath(
+    Canvas canvas,
+    Path path,
+    Paint paint,
+    List<double> dashPattern,
+  ) {
+    for (final metric in path.computeMetrics()) {
+      var distance = 0.0;
+      var draw = true;
+      var patternIndex = 0;
+      while (distance < metric.length) {
+        final segment = dashPattern[patternIndex % dashPattern.length];
+        if (draw) {
+          canvas.drawPath(
+            metric.extractPath(distance, distance + segment),
+            paint,
+          );
+        }
+        distance += segment;
+        draw = !draw;
+        patternIndex += 1;
+      }
+    }
   }
 
   @override

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:sky_advanture_game/data/game_data.dart';
 import 'package:sky_advanture_game/models/app_models.dart';
 import 'package:sky_advanture_game/providers/game_provider.dart';
 import 'package:sky_advanture_game/screens/badges_screen.dart';
@@ -11,6 +12,7 @@ import 'package:sky_advanture_game/screens/results_screen.dart';
 import 'package:sky_advanture_game/theme/app_colors.dart';
 import 'package:sky_advanture_game/widgets/bottom_nav.dart';
 import 'package:sky_advanture_game/widgets/sky_background.dart';
+import 'package:sky_advanture_game/widgets/splash_overlay.dart';
 
 class SkyTrailApp extends StatelessWidget {
   const SkyTrailApp({super.key});
@@ -34,11 +36,20 @@ class _SkyTrailRoot extends StatefulWidget {
 class _SkyTrailRootState extends State<_SkyTrailRoot> {
   AppScreen _screen = AppScreen.home;
   int? _activeLevel;
+  int _gameSession = 0;
   RunSummary? _lastRun;
+  Set<String> _badgesBeforeRun = {};
+  bool _showSplash = true;
 
   void _startLevel(int levelId) {
+    final progress = context.read<GameProvider>().progress;
+    _badgesBeforeRun = badges
+        .where((badge) => badge.unlocked(progress))
+        .map((badge) => badge.id)
+        .toSet();
     setState(() {
       _activeLevel = levelId;
+      _gameSession += 1;
       _screen = AppScreen.game;
     });
   }
@@ -63,7 +74,11 @@ class _SkyTrailRootState extends State<_SkyTrailRoot> {
             constraints: const BoxConstraints(maxWidth: 480),
             child: Stack(
               children: [
-                const Positioned.fill(child: SkyBackground()),
+                Positioned.fill(
+                  child: SkyBackground(
+                    showDecorativeSun: _screen != AppScreen.game,
+                  ),
+                ),
                 Positioned.fill(
                   child: Column(
                     children: [
@@ -81,6 +96,12 @@ class _SkyTrailRootState extends State<_SkyTrailRoot> {
                     ],
                   ),
                 ),
+                if (_showSplash)
+                  Positioned.fill(
+                    child: SplashOverlay(
+                      onFinished: () => setState(() => _showSplash = false),
+                    ),
+                  ),
               ],
             ),
           ),
@@ -104,7 +125,7 @@ class _SkyTrailRootState extends State<_SkyTrailRoot> {
         );
       case AppScreen.game:
         return GameScreen(
-          key: ValueKey('game-$_activeLevel'),
+          key: ValueKey('game-$_activeLevel-$_gameSession'),
           levelId: _activeLevel!,
           onExit: () => setState(() => _screen = AppScreen.levels),
           onFinish: _finishRun,
@@ -113,6 +134,7 @@ class _SkyTrailRootState extends State<_SkyTrailRoot> {
         return ResultsScreen(
           key: const ValueKey('results'),
           run: _lastRun!,
+          badgesBeforeRun: _badgesBeforeRun,
           onReplay: () => _startLevel(_lastRun!.levelId),
           onLevels: () => setState(() => _screen = AppScreen.levels),
           onNext: _startLevel,

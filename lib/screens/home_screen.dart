@@ -21,7 +21,7 @@ class HomeScreen extends StatelessWidget {
         progress.levels.values.where((l) => l.completed).length;
 
     return Padding(
-      padding: const EdgeInsets.fromLTRB(20, 32, 20, 0),
+      padding: const EdgeInsets.fromLTRB(20, 24, 20, 0),
       child: Column(
         children: [
           Row(
@@ -34,12 +34,12 @@ class HomeScreen extends StatelessWidget {
                     height: 36,
                     decoration: BoxDecoration(
                       color: AppColors.primary,
-                      borderRadius: BorderRadius.circular(16),
+                      borderRadius: BorderRadius.circular(12),
                     ),
                     child: const Icon(
-                      Icons.auto_awesome,
+                      Icons.auto_awesome_rounded,
                       color: AppColors.primaryForeground,
-                      size: 20,
+                      size: 18,
                     ),
                   ),
                   const SizedBox(width: 8),
@@ -50,29 +50,33 @@ class HomeScreen extends StatelessWidget {
                       GoogleFonts.baloo2(
                         fontSize: 18,
                         fontWeight: FontWeight.w800,
+                        color: AppColors.foreground,
                       ),
                     ),
                   ),
                 ],
               ),
               Container(
-                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
                 decoration: BoxDecoration(
-                  color: AppColors.star.withValues(alpha: 0.3),
+                  color: AppColors.star.withValues(alpha: 0.28),
                   borderRadius: BorderRadius.circular(999),
                 ),
                 child: Row(
                   children: [
-                    const Icon(Icons.star_rounded, color: AppColors.star, size: 16),
+                    const Icon(
+                      Icons.star_rounded,
+                      color: AppColors.star,
+                      size: 16,
+                    ),
                     const SizedBox(width: 4),
                     Text(
                       '${progress.totalStars}',
-                      style: AppTheme.body(
-                        context,
-                        GoogleFonts.nunito(
-                          fontWeight: FontWeight.w700,
-                          fontSize: 14,
-                        ),
+                      style: GoogleFonts.nunito(
+                        fontWeight: FontWeight.w800,
+                        fontSize: 14,
+                        color: AppColors.foreground,
                       ),
                     ),
                   ],
@@ -81,81 +85,82 @@ class HomeScreen extends StatelessWidget {
             ],
           ),
           Expanded(
-            child: SingleChildScrollView(
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Stack(
-                    alignment: Alignment.center,
-                    children: [
-                      Container(
-                        width: 180,
-                        height: 180,
-                        decoration: BoxDecoration(
-                          color: AppColors.primary.withValues(alpha: 0.2),
-                          shape: BoxShape.circle,
+            child: LayoutBuilder(
+              builder: (context, constraints) {
+                return SingleChildScrollView(
+                  child: ConstrainedBox(
+                    constraints:
+                        BoxConstraints(minHeight: constraints.maxHeight),
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        const _PulsingMascot(),
+                        const SizedBox(height: 8),
+                        Text(
+                          'SkyTrail Adventure',
+                          textAlign: TextAlign.center,
+                          style: AppTheme.heading(
+                            context,
+                            GoogleFonts.baloo2(
+                              fontSize: 34,
+                              fontWeight: FontWeight.w800,
+                              height: 1.1,
+                              color: AppColors.foreground,
+                            ),
+                          ),
                         ),
-                      ),
-                      const FoxMascot(size: 180),
-                    ],
-                  ),
-                const SizedBox(height: 8),
-                Text(
-                  'SkyTrail Adventure',
-                  textAlign: TextAlign.center,
-                  style: AppTheme.heading(
-                    context,
-                    GoogleFonts.baloo2(
-                      fontSize: 36,
-                      fontWeight: FontWeight.w800,
-                      height: 1.1,
+                        const SizedBox(height: 10),
+                        Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 12),
+                          child: Text(
+                            'Guide Pip across wobbly bridges, swinging ropes, and zippy zip lines. Grab every star and race the clock!',
+                            textAlign: TextAlign.center,
+                            style: GoogleFonts.nunito(
+                              fontSize: 14,
+                              fontWeight: FontWeight.w600,
+                              color: AppColors.mutedForeground,
+                              height: 1.55,
+                            ),
+                          ),
+                        ),
+                        const SizedBox(height: 22),
+                        SizedBox(
+                          width: double.infinity,
+                          height: 56,
+                          child: FilledButton.icon(
+                            onPressed: () => onNavigate(AppScreen.levels),
+                            style: FilledButton.styleFrom(
+                              backgroundColor: AppColors.primary,
+                              foregroundColor: AppColors.primaryForeground,
+                              elevation: 3,
+                              shadowColor:
+                                  AppColors.primary.withValues(alpha: 0.35),
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(28),
+                              ),
+                            ),
+                            icon: const Icon(Icons.play_arrow_rounded, size: 26),
+                            label: Text(
+                              'Play',
+                              style: AppTheme.heading(
+                                context,
+                                GoogleFonts.baloo2(
+                                  fontSize: 20,
+                                  fontWeight: FontWeight.w800,
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                      ],
                     ),
                   ),
-                ),
-                const SizedBox(height: 8),
-                Text(
-                  'Guide Pip across wobbly bridges, swinging ropes, and zippy zip lines. Grab every star and race the clock!',
-                  textAlign: TextAlign.center,
-                  style: AppTheme.body(
-                    context,
-                    GoogleFonts.nunito(
-                      fontSize: 14,
-                      fontWeight: FontWeight.w600,
-                      color: AppColors.mutedForeground,
-                      height: 1.5,
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 24),
-                FilledButton.icon(
-                  onPressed: () => onNavigate(AppScreen.levels),
-                  style: FilledButton.styleFrom(
-                    backgroundColor: AppColors.primary,
-                    foregroundColor: AppColors.primaryForeground,
-                    minimumSize: const Size(200, 56),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(16),
-                    ),
-                    elevation: 4,
-                  ),
-                  icon: const Icon(Icons.play_arrow_rounded),
-                  label: Text(
-                    'Play',
-                    style: AppTheme.heading(
-                      context,
-                      GoogleFonts.baloo2(
-                        fontSize: 18,
-                        fontWeight: FontWeight.w800,
-                      ),
-                    ),
-                  ),
-                ),
-                ],
-              ),
+                );
+              },
             ),
           ),
           Padding(
-            padding: const EdgeInsets.only(bottom: 16),
+            padding: const EdgeInsets.only(bottom: 12),
             child: Row(
               children: [
                 Expanded(
@@ -166,7 +171,7 @@ class HomeScreen extends StatelessWidget {
                     onTap: () => onNavigate(AppScreen.levels),
                   ),
                 ),
-                const SizedBox(width: 12),
+                const SizedBox(width: 10),
                 Expanded(
                   child: _StatCard(
                     label: 'Badges',
@@ -175,7 +180,7 @@ class HomeScreen extends StatelessWidget {
                     onTap: () => onNavigate(AppScreen.badges),
                   ),
                 ),
-                const SizedBox(width: 12),
+                const SizedBox(width: 10),
                 Expanded(
                   child: _StatCard(
                     label: 'Ranks',
@@ -189,6 +194,67 @@ class HomeScreen extends StatelessWidget {
           ),
         ],
       ),
+    );
+  }
+}
+
+class _PulsingMascot extends StatefulWidget {
+  const _PulsingMascot();
+
+  @override
+  State<_PulsingMascot> createState() => _PulsingMascotState();
+}
+
+class _PulsingMascotState extends State<_PulsingMascot>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _controller;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 1800),
+    )..repeat(reverse: true);
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AnimatedBuilder(
+      animation: _controller,
+      builder: (context, child) {
+        final glow = 0.12 + (_controller.value * 0.1);
+        return Stack(
+          alignment: Alignment.center,
+          children: [
+            Container(
+              width: 200,
+              height: 200,
+              decoration: BoxDecoration(
+                color: AppColors.primary.withValues(alpha: glow),
+                shape: BoxShape.circle,
+                boxShadow: [
+                  BoxShadow(
+                    color: AppColors.primary.withValues(alpha: glow),
+                    blurRadius: 36,
+                  ),
+                ],
+              ),
+            ),
+            Transform.translate(
+              offset: const Offset(0, 4),
+              child: child,
+            ),
+          ],
+        );
+      },
+      child: const FoxMascot(size: 220),
     );
   }
 }
@@ -209,29 +275,33 @@ class _StatCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Material(
-      color: AppColors.card.withValues(alpha: 0.8),
-      borderRadius: BorderRadius.circular(16),
+      color: AppColors.card.withValues(alpha: 0.82),
+      borderRadius: BorderRadius.circular(30),
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(30),
         child: Container(
-          padding: const EdgeInsets.all(12),
+          padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 8),
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(16),
+            borderRadius: BorderRadius.circular(30),
             border: Border.all(color: AppColors.border),
           ),
           child: Column(
             children: [
               Container(
-                width: 32,
-                height: 32,
+                width: 34,
+                height: 34,
                 decoration: BoxDecoration(
                   color: AppColors.secondary,
                   borderRadius: BorderRadius.circular(12),
                 ),
-                child: Icon(icon, size: 16, color: AppColors.secondaryForeground),
+                child: Icon(
+                  icon,
+                  size: 18,
+                  color: AppColors.secondaryForeground,
+                ),
               ),
-              const SizedBox(height: 4),
+              const SizedBox(height: 6),
               Text(
                 value,
                 style: AppTheme.heading(
@@ -239,18 +309,16 @@ class _StatCard extends StatelessWidget {
                   GoogleFonts.baloo2(
                     fontSize: 16,
                     fontWeight: FontWeight.w800,
+                    color: AppColors.foreground,
                   ),
                 ),
               ),
               Text(
                 label,
-                style: AppTheme.body(
-                  context,
-                  GoogleFonts.nunito(
-                    fontSize: 11,
-                    fontWeight: FontWeight.w600,
-                    color: AppColors.mutedForeground,
-                  ),
+                style: GoogleFonts.nunito(
+                  fontSize: 11,
+                  fontWeight: FontWeight.w600,
+                  color: AppColors.mutedForeground,
                 ),
               ),
             ],

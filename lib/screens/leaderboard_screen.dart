@@ -5,6 +5,7 @@ import 'package:sky_advanture_game/data/game_data.dart';
 import 'package:sky_advanture_game/providers/game_provider.dart';
 import 'package:sky_advanture_game/theme/app_colors.dart';
 import 'package:sky_advanture_game/theme/app_theme.dart';
+import 'package:sky_advanture_game/widgets/screen_chrome.dart';
 
 enum _LeaderScope { global, friends }
 
@@ -27,7 +28,8 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
         .map((l) => l.bestTime)
         .whereType<int>()
         .toList();
-    final bestSeconds = bestTimes.isEmpty ? 0 : bestTimes.reduce((a, b) => a > b ? a : b);
+    final bestSeconds =
+        bestTimes.isEmpty ? 0 : bestTimes.reduce((a, b) => a > b ? a : b);
 
     final playerEntry = LeaderEntry(
       rank: 0,
@@ -49,140 +51,35 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
     ];
 
     return Padding(
-      padding: const EdgeInsets.fromLTRB(20, 32, 20, 0),
+      padding: const EdgeInsets.fromLTRB(20, 28, 20, 0),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
-            children: [
-              Material(
-                color: AppColors.secondary,
-                borderRadius: BorderRadius.circular(16),
-                child: InkWell(
-                  onTap: widget.onBack,
-                  borderRadius: BorderRadius.circular(16),
-                  child: const SizedBox(
-                    width: 40,
-                    height: 40,
-                    child: Icon(Icons.chevron_left_rounded),
-                  ),
-                ),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      'Leaderboard',
-                      style: AppTheme.heading(
-                        context,
-                        GoogleFonts.baloo2(
-                          fontSize: 24,
-                          fontWeight: FontWeight.w800,
-                        ),
-                      ),
-                    ),
-                    Text(
-                      'Race to the top of the trail',
-                      style: GoogleFonts.nunito(
-                        fontSize: 14,
-                        fontWeight: FontWeight.w600,
-                        color: AppColors.mutedForeground,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
+          ScreenHeader(
+            title: 'Leaderboard',
+            subtitle: 'Race to the top of the trail',
+            onBack: widget.onBack,
+          ),
+          const SizedBox(height: 18),
+          PillTabBar(
+            activeIndex: _scope == _LeaderScope.global ? 0 : 1,
+            onChanged: (i) => setState(
+              () => _scope = i == 0 ? _LeaderScope.global : _LeaderScope.friends,
+            ),
+            tabs: const [
+              ('Global', Icons.public_rounded),
+              ('Friends', Icons.people_outline_rounded),
             ],
           ),
-          const SizedBox(height: 20),
-          Container(
-            padding: const EdgeInsets.all(4),
-            decoration: BoxDecoration(
-              color: AppColors.secondary,
-              borderRadius: BorderRadius.circular(16),
-            ),
-            child: Row(
-              children: [
-                _ScopeTab(
-                  active: _scope == _LeaderScope.global,
-                  label: 'Global',
-                  icon: Icons.public_rounded,
-                  onTap: () => setState(() => _scope = _LeaderScope.global),
-                ),
-                _ScopeTab(
-                  active: _scope == _LeaderScope.friends,
-                  label: 'Friends',
-                  icon: Icons.people_rounded,
-                  onTap: () => setState(() => _scope = _LeaderScope.friends),
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(height: 16),
+          const SizedBox(height: 14),
           Expanded(
             child: ListView.separated(
               itemCount: entries.length,
-              separatorBuilder: (_, __) => const SizedBox(height: 8),
+              separatorBuilder: (_, __) => const SizedBox(height: 10),
               itemBuilder: (context, index) => _LeaderRow(entry: entries[index]),
             ),
           ),
         ],
-      ),
-    );
-  }
-}
-
-class _ScopeTab extends StatelessWidget {
-  const _ScopeTab({
-    required this.active,
-    required this.label,
-    required this.icon,
-    required this.onTap,
-  });
-
-  final bool active;
-  final String label;
-  final IconData icon;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    return Expanded(
-      child: Material(
-        color: active ? AppColors.card : Colors.transparent,
-        borderRadius: BorderRadius.circular(12),
-        child: InkWell(
-          onTap: onTap,
-          borderRadius: BorderRadius.circular(12),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(vertical: 8),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Icon(
-                  icon,
-                  size: 16,
-                  color: active
-                      ? AppColors.foreground
-                      : AppColors.mutedForeground,
-                ),
-                const SizedBox(width: 8),
-                Text(
-                  label,
-                  style: GoogleFonts.nunito(
-                    fontWeight: FontWeight.w700,
-                    fontSize: 14,
-                    color: active
-                        ? AppColors.foreground
-                        : AppColors.mutedForeground,
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ),
       ),
     );
   }
@@ -195,67 +92,58 @@ class _LeaderRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    Color medalBg;
-    Color medalFg;
-
-    switch (entry.rank) {
-      case 1:
-        medalBg = AppColors.star;
-        medalFg = AppColors.accentForeground;
-      case 2:
-        medalBg = AppColors.mutedForeground.withValues(alpha: 0.3);
-        medalFg = AppColors.foreground;
-      case 3:
-        medalBg = AppColors.chart4.withValues(alpha: 0.4);
-        medalFg = AppColors.foreground;
-      default:
-        medalBg = AppColors.secondary;
-        medalFg = AppColors.mutedForeground;
-    }
+    final rankStyle = _rankStyle(entry.rank);
 
     return Container(
-      padding: const EdgeInsets.all(12),
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
       decoration: BoxDecoration(
-        color: entry.isPlayer
-            ? AppColors.primary.withValues(alpha: 0.1)
-            : AppColors.card,
+        color: entry.isPlayer ? AppColors.playerCardBg : AppColors.card,
         borderRadius: BorderRadius.circular(24),
         border: Border.all(
           color: entry.isPlayer ? AppColors.primary : AppColors.border,
+          width: entry.isPlayer ? 2 : 1,
         ),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.04),
+            blurRadius: 10,
+            offset: const Offset(0, 3),
+          ),
+        ],
       ),
       child: Row(
         children: [
           Container(
-            width: 36,
-            height: 36,
+            width: 38,
+            height: 38,
             alignment: Alignment.center,
             decoration: BoxDecoration(
-              color: medalBg,
-              borderRadius: BorderRadius.circular(16),
+              color: rankStyle.bg,
+              shape: BoxShape.circle,
             ),
             child: entry.rank == 1
-                ? Icon(Icons.workspace_premium_rounded, size: 20, color: medalFg)
+                ? Icon(Icons.workspace_premium_rounded,
+                    size: 20, color: rankStyle.fg)
                 : Text(
                     '${entry.rank}',
                     style: AppTheme.heading(
                       context,
                       GoogleFonts.baloo2(
-                        fontSize: 14,
+                        fontSize: 15,
                         fontWeight: FontWeight.w800,
-                        color: medalFg,
+                        color: rankStyle.fg,
                       ),
                     ),
                   ),
           ),
-          const SizedBox(width: 12),
+          const SizedBox(width: 10),
           Container(
-            width: 40,
-            height: 40,
+            width: 42,
+            height: 42,
             alignment: Alignment.center,
             decoration: BoxDecoration(
               color: AppColors.secondary,
-              borderRadius: BorderRadius.circular(16),
+              borderRadius: BorderRadius.circular(14),
             ),
             child: Text(
               entry.avatar,
@@ -264,11 +152,12 @@ class _LeaderRow extends StatelessWidget {
                 GoogleFonts.baloo2(
                   fontSize: 11,
                   fontWeight: FontWeight.w800,
+                  color: AppColors.foreground,
                 ),
               ),
             ),
           ),
-          const SizedBox(width: 12),
+          const SizedBox(width: 10),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -281,6 +170,7 @@ class _LeaderRow extends StatelessWidget {
                     GoogleFonts.baloo2(
                       fontSize: 16,
                       fontWeight: FontWeight.w800,
+                      color: AppColors.foreground,
                     ),
                   ),
                 ),
@@ -296,14 +186,18 @@ class _LeaderRow extends StatelessWidget {
             ),
           ),
           Container(
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
             decoration: BoxDecoration(
-              color: AppColors.star.withValues(alpha: 0.3),
-              borderRadius: BorderRadius.circular(999),
+              color: AppColors.scorePill,
+              borderRadius: BorderRadius.circular(14),
             ),
             child: Row(
               children: [
-                const Icon(Icons.star_rounded, size: 16, color: AppColors.star),
+                const Icon(
+                  Icons.star_rounded,
+                  size: 16,
+                  color: AppColors.scorePillText,
+                ),
                 const SizedBox(width: 4),
                 Text(
                   '${entry.stars}',
@@ -312,7 +206,7 @@ class _LeaderRow extends StatelessWidget {
                     GoogleFonts.baloo2(
                       fontSize: 14,
                       fontWeight: FontWeight.w800,
-                      color: AppColors.accentForeground,
+                      color: AppColors.scorePillText,
                     ),
                   ),
                 ),
@@ -322,5 +216,12 @@ class _LeaderRow extends StatelessWidget {
         ],
       ),
     );
+  }
+
+  ({Color bg, Color fg}) _rankStyle(int rank) {
+    if (rank == 1) {
+      return (bg: AppColors.star, fg: AppColors.scorePillText);
+    }
+    return (bg: AppColors.secondary, fg: AppColors.foreground);
   }
 }

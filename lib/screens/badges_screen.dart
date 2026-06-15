@@ -5,6 +5,7 @@ import 'package:sky_advanture_game/data/game_data.dart' as game;
 import 'package:sky_advanture_game/providers/game_provider.dart';
 import 'package:sky_advanture_game/theme/app_colors.dart';
 import 'package:sky_advanture_game/theme/app_theme.dart';
+import 'package:sky_advanture_game/widgets/screen_chrome.dart';
 
 class BadgesScreen extends StatelessWidget {
   const BadgesScreen({super.key, required this.onBack});
@@ -18,40 +19,14 @@ class BadgesScreen extends StatelessWidget {
         game.badges.where((b) => b.unlocked(progress)).length;
 
     return Padding(
-      padding: const EdgeInsets.fromLTRB(20, 32, 20, 0),
+      padding: const EdgeInsets.fromLTRB(20, 28, 20, 0),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
-            children: [
-              _BackButton(onPressed: onBack),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      'Achievement Badges',
-                      style: AppTheme.heading(
-                        context,
-                        GoogleFonts.baloo2(
-                          fontSize: 24,
-                          fontWeight: FontWeight.w800,
-                        ),
-                      ),
-                    ),
-                    Text(
-                      '$unlockedCount of ${game.badges.length} unlocked',
-                      style: GoogleFonts.nunito(
-                        fontSize: 14,
-                        fontWeight: FontWeight.w600,
-                        color: AppColors.mutedForeground,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ],
+          ScreenHeader(
+            title: 'Achievement Badges',
+            subtitle: '$unlockedCount of ${game.badges.length} unlocked',
+            onBack: onBack,
           ),
           const SizedBox(height: 20),
           Expanded(
@@ -76,33 +51,10 @@ class BadgesScreen extends StatelessWidget {
   }
 }
 
-class _BackButton extends StatelessWidget {
-  const _BackButton({required this.onPressed});
-
-  final VoidCallback onPressed;
-
-  @override
-  Widget build(BuildContext context) {
-    return Material(
-      color: AppColors.secondary,
-      borderRadius: BorderRadius.circular(16),
-      child: InkWell(
-        onTap: onPressed,
-        borderRadius: BorderRadius.circular(16),
-        child: const SizedBox(
-          width: 40,
-          height: 40,
-          child: Icon(Icons.chevron_left_rounded),
-        ),
-      ),
-    );
-  }
-}
-
 class _BadgeCard extends StatelessWidget {
   const _BadgeCard({required this.badge, required this.unlocked});
 
-  final game.Badge badge;
+  final game.GameBadge badge;
   final bool unlocked;
 
   @override

@@ -2,60 +2,67 @@ import 'package:flutter/material.dart';
 import 'package:sky_advanture_game/theme/app_colors.dart';
 
 class SkyBackground extends StatelessWidget {
-  const SkyBackground({super.key});
+  const SkyBackground({super.key, this.showDecorativeSun = true});
+
+  /// Home/level screens show the corner sun; game screen uses only soft clouds.
+  final bool showDecorativeSun;
 
   @override
   Widget build(BuildContext context) {
     return IgnorePointer(
       child: Stack(
         children: [
-          Container(
-            decoration: const BoxDecoration(
+          const DecoratedBox(
+            decoration: BoxDecoration(
               gradient: LinearGradient(
                 begin: Alignment.topCenter,
                 end: Alignment.bottomCenter,
                 colors: [
-                  Color(0x663B7DD8),
+                  AppColors.backgroundTop,
                   AppColors.background,
-                  Color(0x264DBF7A),
+                  AppColors.backgroundBottom,
                 ],
               ),
             ),
+            child: SizedBox.expand(),
           ),
-          Positioned(
-            right: -24,
-            top: 40,
-            child: Container(
-              width: 96,
-              height: 96,
-              decoration: BoxDecoration(
-                color: AppColors.star.withValues(alpha: 0.7),
-                shape: BoxShape.circle,
-                boxShadow: [
-                  BoxShadow(
-                    color: AppColors.star.withValues(alpha: 0.3),
-                    blurRadius: 8,
-                  ),
-                ],
+          if (showDecorativeSun) ...[
+            Positioned(
+              right: -20,
+              top: 36,
+              child: Container(
+                width: 88,
+                height: 88,
+                decoration: BoxDecoration(
+                  color: AppColors.star.withValues(alpha: 0.45),
+                  shape: BoxShape.circle,
+                  boxShadow: [
+                    BoxShadow(
+                      color: AppColors.star.withValues(alpha: 0.35),
+                      blurRadius: 24,
+                      spreadRadius: 8,
+                    ),
+                  ],
+                ),
               ),
             ),
-          ),
-          Positioned(
-            right: -8,
-            top: 56,
-            child: Container(
-              width: 64,
-              height: 64,
-              decoration: const BoxDecoration(
-                color: AppColors.star,
-                shape: BoxShape.circle,
+            Positioned(
+              right: 4,
+              top: 52,
+              child: Container(
+                width: 56,
+                height: 56,
+                decoration: const BoxDecoration(
+                  color: AppColors.star,
+                  shape: BoxShape.circle,
+                ),
               ),
             ),
-          ),
-          const _DriftingCloud(left: 16, top: 96, scale: 1.0, duration: Duration(seconds: 18)),
-          const _DriftingCloud(right: 24, top: 176, scale: 0.7, duration: Duration(seconds: 24)),
-          const _DriftingCloud(left: 40, topPercent: 0.6, scale: 0.9, duration: Duration(seconds: 30)),
-          const _DriftingCloud(right: 8, topPercent: 0.78, scale: 0.6, duration: Duration(seconds: 22)),
+          ],
+          const _DriftingCloud(left: 12, top: 88, scale: 1.0, duration: Duration(seconds: 18)),
+          const _DriftingCloud(right: 20, top: 160, scale: 0.75, duration: Duration(seconds: 24)),
+          const _DriftingCloud(left: 28, topPercent: 0.58, scale: 0.9, duration: Duration(seconds: 30)),
+          const _DriftingCloud(right: 4, topPercent: 0.76, scale: 0.55, duration: Duration(seconds: 22)),
         ],
       ),
     );
@@ -105,7 +112,7 @@ class _DriftingCloudState extends State<_DriftingCloud>
     return AnimatedBuilder(
       animation: _controller,
       builder: (context, child) {
-        final dx = -20 + (_controller.value * 40);
+        final dx = -18 + (_controller.value * 36);
         return Positioned(
           left: widget.left,
           right: widget.right,
@@ -115,22 +122,19 @@ class _DriftingCloudState extends State<_DriftingCloud>
                   : null),
           child: Transform.translate(
             offset: Offset(dx, 0),
-            child: Transform.scale(
-              scale: widget.scale,
-              child: child,
-            ),
+            child: Transform.scale(scale: widget.scale, child: child),
           ),
         );
       },
       child: Opacity(
-        opacity: 0.8,
+        opacity: 0.9,
         child: Row(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.end,
           children: [
-            _cloudBubble(32),
-            Transform.translate(offset: const Offset(-12, 0), child: _cloudBubble(48)),
-            Transform.translate(offset: const Offset(-12, 0), child: _cloudBubble(36)),
+            _cloudBubble(30),
+            Transform.translate(offset: const Offset(-10, 0), child: _cloudBubble(44)),
+            Transform.translate(offset: const Offset(-10, 0), child: _cloudBubble(34)),
           ],
         ),
       ),
@@ -141,9 +145,15 @@ class _DriftingCloudState extends State<_DriftingCloud>
     return Container(
       width: size,
       height: size,
-      decoration: const BoxDecoration(
-        color: AppColors.card,
+      decoration: BoxDecoration(
+        color: AppColors.card.withValues(alpha: 0.95),
         shape: BoxShape.circle,
+        boxShadow: [
+          BoxShadow(
+            color: Colors.white.withValues(alpha: 0.8),
+            blurRadius: 4,
+          ),
+        ],
       ),
     );
   }

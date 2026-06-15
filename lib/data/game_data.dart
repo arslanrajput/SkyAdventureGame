@@ -68,8 +68,8 @@ class Progress {
   }
 }
 
-class Badge {
-  const Badge({
+class GameBadge {
+  const GameBadge({
     required this.id,
     required this.name,
     required this.description,
@@ -124,7 +124,7 @@ const levels = <Level>[
     obstacles: [ObstacleKind.bridge, ObstacleKind.bridge, ObstacleKind.rope],
     stars: 3,
     parTime: 30,
-    color: 0xFF4DBF7A,
+    color: 0xFF5CB85C,
   ),
   Level(
     id: 2,
@@ -139,7 +139,7 @@ const levels = <Level>[
     ],
     stars: 4,
     parTime: 38,
-    color: 0xFF3B7DD8,
+    color: 0xFF0091EA,
   ),
   Level(
     id: 3,
@@ -154,7 +154,7 @@ const levels = <Level>[
     ],
     stars: 5,
     parTime: 42,
-    color: 0xFFF5B84A,
+    color: 0xFFFF9F6B,
   ),
   Level(
     id: 4,
@@ -170,7 +170,7 @@ const levels = <Level>[
     ],
     stars: 5,
     parTime: 48,
-    color: 0xFFF5D44A,
+    color: 0xFFFFD54F,
   ),
   Level(
     id: 5,
@@ -187,47 +187,47 @@ const levels = <Level>[
     ],
     stars: 6,
     parTime: 55,
-    color: 0xFFE04D3D,
+    color: 0xFFE57373,
   ),
 ];
 
-final badges = <Badge>[
-  Badge(
+final badges = <GameBadge>[
+  GameBadge(
     id: 'first-steps',
     name: 'First Steps',
     description: 'Complete your very first level.',
     icon: BadgeIcon.star,
     unlocked: (p) => p.levels.values.any((l) => l.completed),
   ),
-  Badge(
+  GameBadge(
     id: 'rope-master',
     name: 'Rope Master',
     description: 'Cross 6 rope obstacles without falling.',
     icon: BadgeIcon.rope,
     unlocked: (p) => p.ropesCleared >= 6,
   ),
-  Badge(
+  GameBadge(
     id: 'zip-zoom',
     name: 'Zip Zoom',
     description: 'Ride 4 zip lines across the trail.',
     icon: BadgeIcon.zap,
     unlocked: (p) => p.ziplinesCleared >= 4,
   ),
-  Badge(
+  GameBadge(
     id: 'trail-champ',
     name: 'Trail Champ',
     description: 'Collect 15 stars in total.',
     icon: BadgeIcon.trophy,
     unlocked: (p) => p.totalStars >= 15,
   ),
-  Badge(
+  GameBadge(
     id: 'no-falls',
     name: 'Flawless Flyer',
     description: 'Finish a level without losing a single life.',
     icon: BadgeIcon.flame,
     unlocked: (p) => p.perfectRuns >= 1,
   ),
-  Badge(
+  GameBadge(
     id: 'summit-king',
     name: 'Summit Royalty',
     description: 'Complete every level in the adventure.',
